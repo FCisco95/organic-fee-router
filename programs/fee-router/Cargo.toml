@@ -1,0 +1,31 @@
+[package]
+name = "fee-router"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "fee_router"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+idl-build = ["anchor-lang/idl-build"]
+# Task 1.0 re-proof gate: compiles the TEST-ONLY reprove_* thin instructions.
+#
+# ⚠ DEPLOY SAFETY: NEVER add `reproof-gate` to `default` above. The committed
+# bench artifact an internal file is built WITH this feature and
+# MUST NOT be deployed to any cluster — it exposes entrypoints that sign
+# arbitrary forwarded Raydium accounts with the Router seed, for the LiteSVM
+# bench only. Production deploys build WITHOUT the feature (plain `cargo-build-sbf`),
+# so the production .so carries only `ping` (and later the real instructions).
+reproof-gate = []
+
+[dependencies]
+anchor-lang = "1.0.2"
+
+[profile.release]
+# Anchor's usual template: release arithmetic panics on overflow instead of wrapping.
+overflow-checks = true
